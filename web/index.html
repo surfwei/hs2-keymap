@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>键位映射 · Hammerspoon</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="toolbar">
+      <div class="toolbar-title">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="2.75" y="5.75" width="18.5" height="12.5"/><path d="M6 9.75h2m2 0h2m2 0h2m2 0h1M6 14.25h2m2 0h9"/>
+        </svg>
+        <div>
+          <h1>键位映射</h1>
+          <p class="service-line"><span>Hammerspoon</span><span id="connection" data-state="pending" role="status">正在读取配置…</span></p>
+        </div>
+      </div>
+      <form id="applyForm" class="toolbar-actions">
+        <span id="dirty" class="dirty" role="status"></span>
+        <button id="viewDraft" class="button ghost" type="button" hidden>查看未暂存编辑</button>
+        <button id="refresh" class="button ghost" type="button">刷新状态</button>
+        <button id="apply" class="button primary" type="submit" disabled>保存并应用</button>
+      </form>
+    </header>
+    <div id="notices" class="notices">
+      <p id="warning" class="notice" role="status" hidden></p>
+      <p id="feedback" class="notice" role="status" hidden></p>
+      <div id="conflict" class="notice conflict" hidden>
+        <p>本机配置已更新。合并可保留本页修改；放弃则载入最新配置。</p>
+        <button id="merge" class="button outline" type="button">合并最新配置</button>
+        <button id="reload" class="button ghost" type="button">放弃本页修改</button>
+      </div>
+    </div>
+    <div id="workspace" class="workspace" inert aria-busy="true">
+      <aside class="sidebar" aria-labelledby="groupsHeading">
+        <div class="sidebar-head">
+          <h2 id="groupsHeading">触发组合</h2>
+          <button id="addGroup" class="button icon ghost" type="button" aria-controls="composer" aria-expanded="false" title="新建触发组合"><span aria-hidden="true">+</span><span class="sr-only">新建触发组合</span></button>
+        </div>
+        <ul id="groups" class="groups"></ul>
+        <button id="editGroup" class="button group-edit ghost" type="button" aria-controls="composer" aria-expanded="false" hidden>编辑当前组合</button>
+        <form id="composer" class="composer" hidden>
+          <h3 id="composerTitle">新建触发组合</h3>
+          <fieldset>
+            <legend>修饰键</legend>
+            <div id="groupModifiers" class="checks"></div>
+          </fieldset>
+          <label for="heldKey">普通键</label>
+          <div class="add-key">
+            <select id="heldKey" aria-label="普通键"><option value="">选择按键</option></select>
+            <button id="addHeld" class="button outline" type="button" disabled>添加</button>
+          </div>
+          <ul id="heldKeys" class="held-keys" aria-label="已选普通键"></ul>
+          <p id="composerError" class="field-error" role="status" hidden></p>
+          <div class="composer-actions">
+            <button id="cancelGroup" class="button ghost" type="button">取消</button>
+            <button id="commitGroup" class="button outline" type="submit">使用组合</button>
+          </div>
+          <p class="help">新组合至少需要一条规则才会保存。</p>
+        </form>
+      </aside>
+      <div class="main-pane">
+        <section class="keyboard-section" aria-labelledby="keyboardHeading">
+          <div class="section-head">
+            <h2 id="keyboardHeading">键盘</h2>
+          </div>
+          <p id="keyboardHint" class="sr-only">选择按键以查看或编辑映射。</p>
+          <div class="keyboard-scroller" role="region" aria-label="键盘布局" tabindex="0">
+            <div id="keyboard" class="keyboard" role="grid" aria-label="Mac 键盘" aria-describedby="keyboardHint"></div>
+          </div>
+          <div class="keyboard-tools">
+            <div class="key-pickers">
+              <button id="tap" class="button outline" type="button" aria-pressed="false" hidden>轻点</button>
+              <label for="triggerKey">按键</label>
+              <select id="triggerKey" aria-describedby="keyboardHint"><option value="">选择按键</option></select>
+            </div>
+            <ul class="legend" aria-label="键位状态图例">
+              <li><span class="swatch mapped" aria-hidden="true"></span>有映射</li>
+              <li><span class="swatch selected" aria-hidden="true"></span>已选择</li>
+              <li><span class="swatch held" aria-hidden="true"></span>先按住</li>
+            </ul>
+          </div>
+        </section>
+        <section class="mapping-section" aria-labelledby="mappingHeading">
+          <div class="section-head mapping-head">
+            <h2 id="mappingHeading">映射规则</h2>
+            <p id="selectedTrigger" class="trigger" hidden></p>
+            <button id="undo" class="button ghost" type="button" hidden>撤销删除</button>
+          </div>
+          <p id="pickTarget" class="empty">选择按键后编辑规则。</p>
+          <div id="mapping" class="mapping" hidden>
+            <section class="scopes" aria-labelledby="scopesHeading">
+              <h3 id="scopesHeading">作用范围</h3>
+              <ul id="scopeList" class="scope-list"></ul>
+              <button id="newRule" class="button ghost" type="button" aria-pressed="false">＋ 添加规则</button>
+            </section>
+            <form id="ruleForm" class="rule-form">
+              <h3 id="ruleTitle">添加规则</h3>
+              <div class="rule-fields">
+                <div class="field">
+                  <label for="scopeApp">应用（Bundle ID）</label>
+                  <input id="scopeApp" list="apps" autocomplete="off" spellcheck="false" placeholder="全局">
+                </div>
+                <div class="field">
+                  <label for="actionKind">动作</label>
+                  <select id="actionKind" required></select>
+                </div>
+                <div id="sendKeyFields" class="key-action wide" hidden>
+                  <div class="field">
+                    <label for="sendKey">发送按键</label>
+                    <select id="sendKey"></select>
+                  </div>
+                  <fieldset>
+                    <legend>发送修饰键</legend>
+                    <div id="sendModifiers" class="checks"></div>
+                  </fieldset>
+                </div>
+                <div id="sendAppFields" class="field wide" hidden>
+                  <label for="sendApp">目标应用（Bundle ID）</label>
+                  <input id="sendApp" list="apps" autocomplete="off" spellcheck="false">
+                </div>
+                <div id="sendTextFields" class="field wide" hidden>
+                  <label for="sendText">动作内容</label>
+                  <textarea id="sendText" rows="2" maxlength="2000" spellcheck="false"></textarea>
+                </div>
+              </div>
+              <p id="ruleError" class="field-error" role="status" hidden></p>
+              <div class="rule-actions">
+                <button id="stageRule" class="button outline" type="submit">暂存规则</button>
+                <button id="discardDraft" class="button ghost" type="button" hidden>放弃未暂存编辑</button>
+                <button id="deleteRule" class="button danger" type="button" hidden>删除规则</button>
+                <span id="draftState" class="help" role="status"></span>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <datalist id="apps"></datalist>
+  <noscript><p class="notice">需要启用 JavaScript 才能编辑键位。</p></noscript>
+</body>
+</html>
