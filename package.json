@@ -3,7 +3,7 @@
   "os": [
     "darwin"
   ],
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Remap macOS shortcuts in Hammerspoon 2 with Caps Lock as Hyper, per-app rules, and a local web editor.",
   "keywords": [
     "hammerspoon",
@@ -21,7 +21,7 @@
     "init.js",
     "lib/",
     "web/",
-    "README.en.md"
+    "README.zh-CN.md"
   ],
   "dependencies": {},
   "scripts": {
