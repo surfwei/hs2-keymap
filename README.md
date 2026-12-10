@@ -1,57 +1,83 @@
-# hs2-keymap — Hammerspoon 2 键位编辑器
+# hs2-keymap
 
-English guide: `README.en.md`（随 npm 包附带）
+Remap macOS shortcuts in Hammerspoon 2 with Caps Lock as Hyper, per-app rules, and a local web editor.
 
-把 Caps Lock 变成导航键，或给同一个快捷键设置不同的应用动作。`hs2-keymap` 为 macOS 上的 Hammerspoon 2 提供本地网页编辑器：不用改 JavaScript，保存后键位立即生效。
+[简体中文](README.zh-CN.md)
 
-- **全局与应用专属键位**：用普通键或修饰键触发。同一组合命中两条规则时，前台应用的专属规则优先。
-- **不只发送按键**：还可以输入文本、启动或切换应用、控制音量和媒体、排列窗口、切换桌面或执行系统功能。
-- **本地配置**：编辑器只监听 `127.0.0.1`，规则保存在本机的 `keymap.json`。关掉编辑器不会停用键位。
+Hold Caps Lock and press `H`, `J`, `K`, or `L` to move the cursor. Give the same shortcut a different action in another app. Edit rules in your browser and apply them without reloading Hammerspoon 2.
 
-## 快速开始
+## Table of Contents
 
-需要 macOS 和正在运行的 Hammerspoon 2。用 npm 安装和启动编辑器还需要 Node.js、npm，以及 `PATH` 中可用的 `hs2` 命令。
+- [Install](#install)
+- [Usage](#usage)
+- [Default mappings](#default-mappings)
+- [Contributing](#contributing)
+- [License](#license)
 
-1. 安装命令行工具：
+## Install
+
+### Dependencies
+
+- macOS with [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2/releases) running. The `hs2` command must be on your `PATH`.
+- [Node.js](https://nodejs.org/) and npm to install and run the editor.
+
+### Set up Hammerspoon 2
+
+1. Install the CLI and print the package directory:
 
    ```sh
-   npm install -g hs2-keymap
+   npm install --global hs2-keymap
+   printf '%s/hs2-keymap\n' "$(npm root --global)"
    ```
 
-2. 在终端运行 `npm root -g`，找到输出目录下的 `hs2-keymap` 文件夹。将其中的 `init.js`、`lib/` 和 `web/` 放入 Hammerspoon 2 的配置目录，保留相对位置。可在 Hammerspoon 2 控制台查看 `hs.appinfo.configDir` 确认目录。已有配置时先备份并手动合并，不要覆盖原来的 `init.js`。npm 安装本身不会修改 Hammerspoon 2 的配置目录。
-3. 授予 Hammerspoon 2 所需的输入监控、辅助功能和事件发送权限，然后重新加载配置。此时可先按住 Caps Lock，再按 `H` / `J` / `K` / `L` 测试方向键。
-4. 在任意目录运行 `hs2-keymap`，打开 [本机配置页](http://127.0.0.1:47329/)。按 `Ctrl+C` 或关闭运行命令的终端标签可停止服务，已生效的键位不受影响。
+2. In the Hammerspoon 2 console, enter `hs.appinfo.configDir` to find the configuration directory. Copy `init.js` and `lib/` from the package directory into it, keeping their relative paths. **If you already have a configuration, back it up and merge the files instead of overwriting `init.js`.** npm does not change the Hammerspoon 2 configuration.
+3. Grant Hammerspoon 2 Input Monitoring, Accessibility, and event-posting permissions, then reload its configuration. To verify a fresh setup, open a text field and hold Caps Lock while pressing `H`: the cursor should move left.
 
-如果直接使用源码，将 `init.js`、`lib/` 和 `web/` 放入配置目录并重新加载。在源码目录运行 `pnpm run web` 即可打开同一个编辑器，无需全局安装。
+## Usage
 
-## 编辑键位
+### CLI
 
-1. 选择或新建触发组合，再选要映射的键。例如新建 `Caps Lock` + `U`，为常用编辑器设置一个专属操作。
-2. 选择动作。应用栏留空表示全局；填写应用的 Bundle ID 后，该规则只在对应应用位于前台时生效。
-3. 点击 **暂存规则**，再点击 **保存并应用**。规则写入配置目录里的 `keymap.json`，无需重新加载。文件缺失或无法读取时，Hammerspoon 2 使用内置映射。
+```sh
+hs2-keymap
+```
 
-动作菜单的「系统功能」包括屏幕亮度、键盘背光、调度中心、聚焦搜索、听写、勿扰模式、启动台／App、切换输入法、表情与符号以及锁定屏幕。屏幕亮度和键盘背光取决于硬件支持；听写需在系统设置中启用，并在可听写的文本框中使用。聚焦搜索和切换输入法沿用系统键盘快捷键设置。勿扰模式通过控制中心切换，支持简体中文、繁体中文和英文界面。
+Open [http://127.0.0.1:47329/](http://127.0.0.1:47329/). The editor listens only on your Mac. Press `Ctrl+C` in the terminal to stop it; active mappings keep working.
 
-如果配置页提示键盘监听不可用，请检查权限、重新加载 Hammerspoon 2，再次启动编辑器。
+If the editor reports that the keyboard listener is unavailable, check Hammerspoon 2's permissions, reload its configuration, then restart the CLI.
 
-## 内置映射
+### Example: Caps Lock + U in TextEdit
 
-| 组合 | 发送的按键 |
+1. In the **触发组合** (Trigger Combinations) list, select **⇪ Caps**, then select **U** on the on-screen keyboard.
+2. In **应用（Bundle ID）** (App), enter `com.apple.TextEdit`. For **动作** (Action), choose **发送按键** (Send Keystroke) and select the left arrow (`←`).
+3. Click **暂存规则** (Stage Rule), then **保存并应用** (Save and Apply). In TextEdit, place the cursor after some text and press Caps Lock + `U`. The cursor moves left. The TextEdit rule does not run in other apps.
+
+Leave the app field blank for a global rule. When the same shortcut has both a global rule and a rule for the frontmost app, the app-specific rule wins. Actions can also type text, launch or focus apps, control media, arrange windows, switch Spaces, or invoke system functions.
+
+Rules are saved to `keymap.json` in the Hammerspoon 2 configuration directory and take effect immediately.
+
+## Default mappings
+
+Hammerspoon 2 uses these mappings if `keymap.json` is missing or invalid:
+
+| Shortcut | Sends |
 | --- | --- |
-| `Caps Lock` + `H` / `J` / `K` / `L` | `←` / `↓` / `↑` / `→` |
+| Caps Lock + `H` / `J` / `K` / `L` | `←` / `↓` / `↑` / `→` |
 | `⌘1` | `⌃⇧Tab` |
 | `⌘2` | `⌃Tab` |
 
-Caps Lock 不再切换大写锁定；没有自定义规则的 Caps Lock 组合仍可作为 Hyper（⌘⌥⌃⇧）使用。
+Caps Lock no longer toggles capitalization. Caps Lock shortcuts with no matching rule use Hyper (`⌘⌥⌃⇧`).
 
-## 开发
+## Contributing
 
-- `init.js`：加载配置并启动键盘监听。
-- `lib/keymap.js`：定义内置映射、校验规则和匹配按键。
-- `web/`：本机配置页。
+For questions, bug reports, or proposed changes, contact the [npm package maintainer](https://www.npmjs.com/~surfwei). There is no public pull request channel listed. For bugs, include your macOS and Hammerspoon 2 versions, the shortcut, and steps to reproduce.
 
-运行映射测试：
+From a source checkout, copy or merge `init.js` and `lib/` as described in [Install](#install) and reload Hammerspoon 2. Run the mapping tests or start the editor from the checkout with:
 
 ```sh
 pnpm test
+pnpm run web
 ```
+
+## License
+
+`UNLICENSED` — this project does not declare a license.
