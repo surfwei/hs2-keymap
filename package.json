@@ -1,0 +1,32 @@
+{
+  "name": "hs2-keymap",
+  "os": [
+    "darwin"
+  ],
+  "version": "1.0.1",
+  "description": "Remap macOS shortcuts in Hammerspoon 2 with Caps Lock as Hyper, per-app rules, and a local web editor.",
+  "keywords": [
+    "hammerspoon",
+    "hammerspoon2",
+    "macos",
+    "keymap",
+    "keyboard-shortcuts",
+    "hyper-key"
+  ],
+  "bin": {
+    "hs2-keymap": "keymap-web.js"
+  },
+  "files": [
+    "keymap-web.js",
+    "init.js",
+    "lib/",
+    "web/",
+    "README.en.md"
+  ],
+  "dependencies": {},
+  "scripts": {
+    "bundle": "node bundle.js",
+    "web": "node keymap-web.js",
+    "test": "node --test test/keymap.test.js"
+  }
+}
